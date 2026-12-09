@@ -22,6 +22,26 @@
   let frame = 0;
   let lastFrame = 0;
   let visible = false;
+  let watcher = null;
+  let nextWatch = 4500;
+
+  function placeWatcher(time) {
+    if (reducedMotion.matches || !width || !height || torchTarget === 0) return;
+    const cols = Math.floor(width / tile);
+    const rows = Math.floor(height / tile);
+    if (cols < 8 || rows < 6) return;
+    for (let attempt = 0; attempt < 18; attempt++) {
+      const col = 1 + Math.floor(Math.random() * (cols - 4));
+      const row = 1 + Math.floor(Math.random() * (rows - 2));
+      const wx = (col + 1) * tile;
+      const wy = (row + 0.5) * tile;
+      const dist = Math.hypot(wx - glowX, wy - glowY);
+      if (dist > torchRadius * 1.12 && dist < torchRadius * 1.9) {
+        watcher = { col, row, born: time, duration: 2800 + Math.random() * 1800 };
+        return;
+      }
+    }
+  }
 
   function draw(time) {
     if (!width || !height) return;
@@ -90,6 +110,29 @@
 
         context.fillStyle = `rgba(76, 157, 247, ${fill})`;
         context.fillRect(x, y, tile, tile);
+      }
+    }
+
+    // Just outside the torchlight, something occasionally watches and vanishes if approached.
+    if (!reducedMotion.matches && time > 0) {
+      if (!watcher && torch > 0.35 && time > nextWatch) {
+        placeWatcher(time);
+        nextWatch = time + 11000 + Math.random() * 6000;
+      }
+      if (watcher) {
+        const age = time - watcher.born;
+        const wx = (watcher.col + 1) * tile;
+        const wy = (watcher.row + 0.5) * tile;
+        const dist = Math.hypot(wx - glowX, wy - glowY);
+        if (age >= watcher.duration || dist < torchRadius * 0.94 || torch < 0.05) {
+          watcher = null;
+        } else {
+          const fade = Math.sin((age / watcher.duration) * Math.PI);
+          const alpha = 0.28 * fade;
+          context.fillStyle = `rgba(176, 154, 255, ${alpha})`;
+          context.fillRect(watcher.col * tile + 10, watcher.row * tile + 13, 12, 5);
+          context.fillRect((watcher.col + 2) * tile + 10, watcher.row * tile + 13, 12, 5);
+        }
       }
     }
   }

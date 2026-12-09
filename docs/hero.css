@@ -71,6 +71,23 @@
   z-index: -1;
 }
 .hero-art.is-charged::before { background: radial-gradient(ellipse, #58cfff55, #3268e526 42%, transparent 70%); }
+.hero-art.is-depleted .app-icon {
+  filter: saturate(0.55) hue-rotate(38deg) brightness(0.84) drop-shadow(0 0 28px #7b5cff55);
+}
+.hero-art.is-depleted::before {
+  background: radial-gradient(ellipse, #7d5cff48, #2814592a 44%, transparent 70%);
+}
+.void-whisper {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #9e8ef2;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.void-whisper.is-visible { opacity: 0.92; }
 .energy-ring {
   position: absolute;
   width: min(87%, 410px);
