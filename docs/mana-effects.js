@@ -9,7 +9,7 @@
   const whispers = [
     "0% remaining. Something is listening.",
     "The reservoir remembers.",
-    "Reset timer: indeterminate.",
+    "The well does not refill.",
   ];
   let tapCount = 0;
   let tapReset;
